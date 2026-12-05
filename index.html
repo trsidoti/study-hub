@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STAMPS Study Hub</title>
+<meta name="description" content="Sort, quiz and flashcard practice for the STAMPS pillars and more study decks.">
+<meta name="theme-color" content="#111722">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a focused study tool, calm and quick; feedback is instant and plain.
+   IDEA: a recruiter's flash-card box: decks, tabs, cards you sort into pillars.
+   PICTURE: the working board itself: pillar drop zones, cards, progress bars.
+   COLOUR and TYPE: the original night-navy ground, one hue per pillar; Plus Jakarta Sans.
+   LAYOUT: hub of deck cards; each deck has Sort, Quiz, Cards and Progress tabs. */
+:root{color-scheme:dark;--bg:#111722;--card:#1a2230;--card2:#141b27;--line:#2a3445;--text:#e8edf5;--muted:#9aa7bb;--ok:#3ecf8e;--bad:#f2637a;--hi:#38d0f0}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--text);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+main{margin:0 auto;max-width:1240px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+main.narrow{max-width:760px}
+a{color:inherit}
+header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{font-size:20px;font-weight:800;text-decoration:none}.brand span{color:var(--muted);font-weight:500}
+.crumb{color:var(--muted);font-weight:700;font-size:15px}
+.tabs{margin-left:auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.tabs a{text-decoration:none;padding:8px 14px;border-radius:7px;font-weight:700;font-size:14px;color:var(--muted)}
+.tabs a[aria-selected=true]{background:var(--text);color:var(--bg)}
+.tabs a:focus-visible,.btn:focus-visible,.chip:focus-visible,button.opt:focus-visible,.pill:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.stats{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}.stats b{color:var(--text)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:0 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.qn{color:var(--muted);font-size:13px;font-weight:700}
+.q{font-size:21px;font-weight:700;margin:8px 0 20px;line-height:1.35}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.opt{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);transition:border-color .15s,background .15s;font-size:15px;font-weight:500}
+button.opt:hover:not(:disabled){border-color:var(--c)}button.opt:disabled{cursor:default}
+.ltr{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);flex:none}
+.opt.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card2))}
+.opt.dim{opacity:.45}
+.fb{margin-top:18px;min-height:24px;font-weight:700;font-size:16px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.why{margin:6px 0 0;color:var(--text);font-weight:400;font-size:15px;line-height:1.5;opacity:.9}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13px}
+.btn{all:unset;cursor:pointer;padding:11px 18px;min-height:22px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:700;font-size:15px;text-align:center}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.warn{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.3;cursor:default}
+.big{font-size:clamp(36px,8vw,48px);font-weight:800;margin:4px 0;line-height:1.1}
+ul.miss{list-style:none;padding:0;margin:16px 0 0}ul.miss li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}ul.miss li small{display:block;color:var(--muted);margin-top:2px;font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.pill{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+.pill[aria-pressed=true]{border-color:var(--text);color:var(--text);background:var(--card)}
+.pill:disabled{opacity:.35;cursor:default}
+.where{color:var(--muted);font-size:13px}
+/* Sort */
+.zones{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 12px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.zone{border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line));border-radius:12px;padding:12px;background:color-mix(in srgb,var(--c) 7%,var(--card));transition:transform .12s,border-color .12s,background .2s;min-height:96px}
+.zone .L{font-size:30px;font-weight:800;color:var(--c);line-height:1}
+.zone .N{font-size:12px;font-weight:800;margin-top:6px;line-height:1.25}
+.zone .C{font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.pg{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}.pg i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
+.zone.over,.zone.armed:hover{border-style:solid;border-color:var(--c);transform:translateY(-2px);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.zone.armed{cursor:pointer}
+.zone.flash-ok{border-style:solid;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.zone.flash-bad{border-style:solid;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--card));animation:shake .35s}
+.zone.full{border-style:solid}
+.sortbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.msg{font-weight:700;min-height:22px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:80px}
+.pool.done{display:block;text-align:center;padding:32px}
+.chip{all:unset;touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:grab;padding:9px 12px;border-radius:9px;background:#222c3c;border:1px solid #344055;font-size:14px;font-weight:500;line-height:1.3;transition:border-color .12s,background .12s}
+.chip:hover{border-color:#5a6a85}.chip.sel{border-color:var(--text);background:#2c3850}
+.chip.bad{animation:shake .35s;border-color:var(--bad)}.chip.lift{opacity:.3}
+.dragghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:grabbing;max-width:280px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+h2{font-size:15px;color:var(--muted);margin:28px 0 10px;font-weight:800}
+.board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.col h3{margin:0;padding:10px 12px;font-size:13px;background:color-mix(in srgb,var(--c) 20%,var(--card));border-bottom:2px solid var(--c)}
+.col ul{list-style:none;margin:0;padding:6px 12px 10px}.col li{font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.col li.new{animation:pop .3s}.col li:last-child{border:0}
+.col .empty{color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.touch{display:none}@media(hover:none) and (pointer:coarse){.mouse{display:none}.touch{display:inline}}
+/* Cards */
+.fc{min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px;border-top:4px solid var(--c,var(--line))}
+.fc .term{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.25;text-wrap:balance}
+.tag{display:inline-flex;align-items:center;gap:8px;margin:0 auto;padding:5px 12px;border-radius:999px;font-weight:800;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.fc .def{font-size:16px;line-height:1.55;max-width:56ch;margin:0 auto;color:var(--text);opacity:.92}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+/* Hub + progress */
+.hero{margin:6px 0 22px}.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}.hero p{color:var(--muted);margin:0;max-width:60ch}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.deck h3{margin:0 0 4px;font-size:20px}.deck p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.spectrum{display:flex;gap:4px;margin:0 0 14px}.spectrum span{flex:1;height:30px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,var(--card2));border-bottom:3px solid var(--c);display:grid;place-items:center;font-weight:800;color:var(--c);font-size:14px}
+.kv{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px}.kv div{font-size:13px;color:var(--muted)}.kv b{display:block;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns .btn{padding:9px 14px;font-size:14px;text-decoration:none}
+.add{border-style:dashed;color:var(--muted);font-size:15px;display:flex;align-items:center}
+.mrow{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.mrow .pg{margin:0;height:8px}.mrow span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.st{font-weight:700;font-size:13px;white-space:nowrap}.st.m{color:var(--ok)}.st.w{color:var(--bad)}.st.l{color:#f2b84b}.st.u{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.confirm{display:none;margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
+@media(max-width:900px){.zones,.board{grid-template-columns:repeat(var(--n3),minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.q{font-size:19px}.zones{gap:6px;padding:6px 0 8px}.zone{padding:7px 8px;min-height:0;border-radius:10px}.zone .L{font-size:20px}.zone .N{font-size:10px;margin-top:3px}.zone .C{margin-top:2px;font-size:11px}.zone .pg{margin-top:5px;height:3px}.brand span{display:none}header{margin-bottom:10px}.tabs{margin-left:0;width:100%}.tabs a{flex:1;text-align:center;padding:8px 6px}.board{grid-template-columns:1fr 1fr}main{padding:16px 12px 40px}.card{padding:18px}.mrow{grid-template-columns:minmax(0,1fr) 54px}.mrow .pg{grid-column:1/-1;grid-row:2}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="main">
+<header><a class="brand" href="#home">STAMPS <span>Study Hub</span></a><span class="crumb" id="crumb"></span><nav class="tabs" id="tabs" role="tablist" hidden></nav></header>
+<section id="v-hub"></section>
+<section id="v-sort" hidden></section>
+<section id="v-quiz" hidden><div class="pills" id="qset"></div><div class="row" style="margin:0 0 10px"><span class="hint" id="qlabel"></span><div class="stats" id="stats"></div></div><div class="bar"><i id="bar"></i></div><div id="app"></div></section>
+<section id="v-cards" hidden></section>
+<section id="v-progress" hidden></section>
+</main>
+<script>
+{
+/* ===== Decks: add a new deck by adding an object to this array ===== */
+const DECKS=[{id:"stamps",title:"STAMPS Pillars",sub:"48 Air Force benefits sorted into six pillars.",
+ask:t=>`Which STAMPS pillar does “${t}” fall under?`,
+cats:[
+{k:"A",l:"S",n:"Security",c:"#8b9cff",items:[
+["Structured Service Commitment","Your enlistment contract sets a defined term of service, so you know your commitment, job and income stability up front."],
+["Uniformed Services Employment and Reemployment Rights Act (USERRA)","Federal law that protects the civilian job of anyone who leaves it for military service, including Guard and Reserve duty, and guarantees reemployment when they return."],
+["TRICARE Prime","The managed-care health plan for active duty members: no enrollment fees or out-of-pocket costs for the member, with care led by a primary care manager."],
+["Tricare Reserve Select","Premium-based health plan that Selected Reserve and Guard members can buy for themselves and their families when not on active orders."],
+["Active Duty Dental Program","Dental care for active duty members, normally at base dental clinics, with civilian dentists covered through ADDP when a military clinic isn't available."],
+["TRICARE Dental Program (TDP)","Voluntary, premium-based dental insurance for active duty family members and for Guard and Reserve members and their families."],
+["Blended Retirement System","Pairs a pension after 20 years with Thrift Savings Plan contributions: an automatic 1% plus up to 4% in matching, which you keep even if you leave before 20."],
+["Legacy Retirement (Prior Service Only)","The older High-3 pension with no TSP matching. Only members who served before BRS began in 2018 and didn't opt in still have it."]]},
+{k:"B",l:"T",n:"Talent Development",c:"#b38bff",items:[
+["Basic Military Training","About 7½ weeks at JBSA-Lackland that turn civilians into Airmen: discipline, fitness, teamwork and Air Force core values."],
+["Technical Training","Job school after BMT that teaches the skills of your Air Force Specialty Code, and earns college credit toward a CCAF degree."],
+["On-the-Job Training","Hands-on upgrade training at your unit that moves you through skill levels (3, 5, 7) as you master your job."],
+["Air Force COOL","Credentialing Opportunities On-Line: pays for industry certifications and licenses tied to your job or degree."],
+["Tuition Assistance Program (Federal/State)","Pays tuition for off-duty college courses up to a per-credit and yearly limit; Guard members may also get state tuition benefits."],
+["Community College of the Air Force (CCAF)","The Air Force's own accredited community college. It awards an Associate in Applied Science in your career field, with credit for BMT and tech school."],
+["Associate-to-Baccalaureate Cooperative (AU-ABC)","Lets CCAF graduates move into bachelor's programs at partner schools that accept the full associate degree, usually online."],
+["Air Force Institute of Technology (AFIT)","The Air Force's graduate school at Wright-Patterson AFB, offering master's and doctoral degrees and continuing education."],
+["Post 9/11 GI Bill Chapter 33","After qualifying service, pays tuition and fees plus a monthly housing allowance and a book stipend; it can be transferred to family with added service."],
+["Montgomery GI Bill (AD-Chapter 30)(SR-Chapter 1606)","Monthly education payments: Chapter 30 for active duty (after a pay contribution at the start), Chapter 1606 for the Selected Reserve."],
+["Enlisted College Loan Repayment Program","Repays qualifying federal student loans, up to a set amount, for eligible new enlistees who choose it when they enlist."]]},
+{k:"C",l:"A",n:"Advancement",c:"#f2b84b",items:[
+["Enlisted Force Structure","The framework of enlisted tiers (Airman, NCO, Senior NCO) that sets out duties at each rank and a clear path to promotion."],
+["AFROTC Enlisted Commissioning Program (ASCP, SOAR, POC-ERP)","ROTC routes for enlisted Airmen to finish a bachelor's degree and commission as officers, through scholarships or early release to attend school."],
+["Senior Leader Enlisted Commissioning Program (SLECP)","Senior leaders nominate Airmen to go to college full time while still on active duty pay, then commission through OTS."],
+["Officer Training School (OTS)","Commissioning school at Maxwell AFB for college graduates, enlisted Airmen included, to become officers."],
+["Leaders Encouraging Airman Development (LEAD)","Lets commanders nominate promising enlisted Airmen for the Air Force Academy or its Prep School."],
+["Medical Commissioning Programs (IPAP, NECP, EMDP2)","Paths from enlisted to officer in medicine: physician assistant (IPAP), nurse (NECP) and medical school preparation (EMDP2)."]]},
+{k:"D",l:"M",n:"Money",c:"#3ecf8e",items:[
+["Base & Drill Pay","Monthly base pay set by rank and years of service; Guard and Reserve members earn drill pay for each drill period."],
+["Allowances (BAH, BAS, COLA, Clothing)","Tax-free money for housing (BAH) and food (BAS), cost-of-living help in pricey areas (COLA), and an allowance to replace uniforms."],
+["Pay increases with Promotion, TIS, and CoL","Pay rises when you promote, as your time in service grows, and with the yearly cost-of-living pay raise."],
+["Servicemembers Civil Relief Act (SCRA)","Financial and legal protections for service: a 6% interest cap on debts from before service, lease termination rights and protection from default judgments."],
+["VA Home Loans","VA-guaranteed home loans, often with no down payment and no private mortgage insurance."],
+["Base Exchange & Commissary","Tax-free shopping at the Base Exchange and groceries sold near cost at the commissary."],
+["Everyday Savings with participating civilian businesses","Military discounts at restaurants, stores, travel and entertainment businesses that take part."]]},
+{k:"E",l:"P",n:"People & Support",c:"#f472b6",items:[
+["Family Services","Airman & Family Readiness Center programs: relocation and deployment support, spouse employment help, child and youth programs."],
+["Financial & Tax Guidance","Free personal financial counseling and free tax preparation on base."],
+["Legal & Citizenship Support","Free legal help such as wills and powers of attorney, and a faster path to U.S. citizenship for eligible members."],
+["Awards and Decorations","Medals and ribbons that recognize achievement, service and heroism."],
+["Wearing the Uniform","The pride and respect that come with wearing the Air Force uniform."],
+["Pride and Patriotism","Serving your country and being part of something bigger than yourself."],
+["Teamwork & Camaraderie","Lasting bonds with fellow Airmen who work toward a shared mission."]]},
+{k:"F",l:"S",n:"Service Lifestyle",c:"#38d0f0",items:[
+["Assignments in the US and Overseas","The chance to live and work at bases across the country and around the world."],
+["Authorized Relocation Support","Government-paid moves: household goods shipment, travel pay and temporary lodging help when you change station."],
+["Hometown Service","Guard and Reserve service lets you serve near home while keeping a civilian career and community."],
+["Temporary Duty Assignments (TDY)","Short-term travel for training, exercises or missions, with lodging and per diem covered."],
+["Space Available Travel on AF aircraft","Fly free on military aircraft when spare seats are available."],
+["Fitness and Gym Facilities","Free base fitness centers, classes and sports facilities."],
+["Outdoor and Leisure Recreation Options","Low-cost equipment rentals, pools, golf, bowling and campgrounds through base recreation programs."],
+["Information, Tickets & Travel Office","The base ITT office sells discounted tickets to attractions, events and trips."],
+["30 Days of Paid Leave Annually","Earn 2.5 days of paid vacation each month, 30 days a year."]]}
+]}];
+DECKS.forEach(d=>{d.items=d.cats.flatMap(c=>c.items.map(([t,x])=>({t,k:c.k,d:x})));d.byK=Object.fromEntries(d.cats.map(c=>[c.k,c]));d.grad=`linear-gradient(90deg,${d.cats.map(c=>c.c).join(',')})`});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+const fmtDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+
+/* ===== Progress: saved to the viewer's Claude account when possible, else this browser ===== */
+const LS='stamps-studyhub-v1';let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){PR={}}
+let where='this browser',dbRef=null,busy=false,tmr=null;const dirty=new Set();
+const clean=v=>({it:v&&typeof v.it==='object'&&v.it?v.it:{},q:v&&Array.isArray(v.q)?v.q.slice(-30):[],best:v&&typeof v.best==='number'?v.best:null,ts:v&&+v.ts||0});
+const prog=id=>PR[id]||(PR[id]=clean());
+const stat=(d,t)=>prog(d.id).it[t]||{r:0,w:0,s:0};
+const status=x=>x.s>=2?'m':(x.r+x.w===0?'u':(x.w>0&&x.s===0?'w':'l'));
+const STL={m:'Mastered',w:'Needs work',l:'Learning',u:'Not seen'};
+const mastered=d=>d.items.filter(x=>status(stat(d,x.t))==='m');
+const weak=d=>d.items.filter(x=>status(stat(d,x.t))==='w').sort((a,b)=>stat(d,b.t).w-stat(d,a.t).w);
+function rec(d,t,ok){const p=prog(d.id),x=p.it[t]||(p.it[t]={r:0,w:0,s:0});if(ok){x.r++;x.s++}else{x.w++;x.s=0}save(d.id)}
+function save(id){prog(id).ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){}if(dbRef){dirty.add(id);clearTimeout(tmr);tmr=setTimeout(flush,1200)}}
+async function flush(){if(busy||!dbRef)return;busy=true;try{while(dirty.size&&dbRef){const id=[...dirty][0];dirty.delete(id);
+try{await dbRef(id).set(JSON.parse(JSON.stringify(prog(id))))}catch(e){const c=e&&e.code;if(c==='unavailable'){dirty.add(id);setTimeout(flush,2000+Math.random()*2000);break}dbRef=null;where='this browser';setWhere()}}}finally{busy=false}}
+function setWhere(){document.querySelectorAll('.where').forEach(e=>e.textContent=`Progress saves to ${where}.`)}
+(async()=>{try{if(!window.claude||!claude.use)return;const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;
+const uid=await u.id();if(!uid)return;const ref=id=>db.collection('data/users/'+uid).doc(id);
+const snaps=await Promise.race([Promise.all(DECKS.map(d=>ref(d.id).get())),new Promise((_,r)=>setTimeout(()=>r('timeout'),10000))]);
+snaps.forEach((s,i)=>{const id=DECKS[i].id;if(s.exists){const v=clean(s.data());if(v.ts>prog(id).ts)PR[id]=v;else if(prog(id).ts>v.ts)dirty.add(id)}else if(prog(id).ts)dirty.add(id)});
+dbRef=ref;where='your Claude account';try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){}setWhere();if(dirty.size)flush();
+if(view==='hub')renderHub();else if(view==='progress')renderProg()}catch(e){}})();
+
+/* ===== Routing: #home, #<deck>-sort, #<deck>-quiz, #<deck>-cards, #<deck>-progress ===== */
+const MODES=[['sort','Drag & Drop'],['quiz','Quiz'],['cards','Flashcards'],['progress','Progress']];
+let D=null,view='hub',stDeck=null;
+function route(){const h=decodeURIComponent(location.hash.slice(1));const i=h.lastIndexOf('-');let id=h,m='sort';if(i>0){id=h.slice(0,i);m=h.slice(i+1)}
+const d=DECKS.find(x=>x.id===id);if(!d||!MODES.some(x=>x[0]===m)){show('hub');return}
+D=d;if(stDeck!==d){stDeck=d;sortStart();startQuiz(d.items,'All');startCards('all')}show(m)}
+function show(m){view=m;['hub','sort','quiz','cards','progress'].forEach(v=>$('v-'+v).hidden=v!==m);
+$('main').className=(m==='quiz'||m==='cards')?'narrow':'';const tabs=$('tabs');
+if(m==='hub'){tabs.hidden=true;$('crumb').textContent='';renderHub();document.title='STAMPS Study Hub'}
+else{tabs.hidden=false;$('crumb').textContent='/ '+D.title;document.title=D.title+' · Study Hub';
+document.documentElement.style.setProperty('--grad',D.grad);
+tabs.innerHTML=MODES.map(([k,l])=>`<a role="tab" href="#${D.id}-${k}" aria-selected="${k===m}">${l}</a>`).join('');
+if(m==='progress')renderProg();if(m==='quiz')renderQSet();if(m==='sort')renderPool()}scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ===== Hub ===== */
+function renderHub(){$('v-hub').innerHTML=`<div class="hero"><h1>Know every benefit cold.</h1><p>Sort each benefit into its pillar, quiz yourself, then drill the ones you miss with flashcards. <span class="where"></span></p></div>
+<div class="decks">${DECKS.map(d=>{const p=prog(d.id),m=mastered(d).length,last=p.q[p.q.length-1];return `<div class="card deck"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>
+<div class="spectrum">${d.cats.map(c=>`<span style="--c:${c.c}" title="${esc(c.n)}">${esc(c.l)}</span>`).join('')}</div>
+<div class="kv"><div><b>${m} / ${d.items.length}</b>mastered</div><div><b>${last?Math.round(last.sc/last.n*100)+'%':'—'}</b>last quiz</div><div><b>${weak(d).length}</b>need work</div></div>
+<div class="pg" style="--c:var(--ok);margin:0 0 16px;height:6px"><i style="width:${m/d.items.length*100}%"></i></div>
+<div class="btns"><a class="btn" href="#${d.id}-sort">Drag &amp; Drop</a><a class="btn ghost" href="#${d.id}-quiz">Quiz</a><a class="btn ghost" href="#${d.id}-cards">Flashcards</a><a class="btn ghost" href="#${d.id}-progress">Progress</a></div></div>`}).join('')}
+<div class="card add">More decks are on the way. Each new topic gets its own card here with the same four study modes.</div></div>`;setWhere()}
+
+/* ===== Sort ===== */
+const S=$('v-sort');let pool=[],placed={},wrong=0,sel=null,lastT=null,firstTry=new Set();
+function sortStart(){const d=D;pool=shuf(d.items.slice());placed=Object.fromEntries(d.cats.map(c=>[c.k,[]]));wrong=0;sel=null;firstTry=new Set();
+const n=d.cats.length;S.style.setProperty('--n',n);S.style.setProperty('--n3',Math.min(n,3));
+S.innerHTML=`<div class="zones">${d.cats.map((c,i)=>`<div class="zone" data-k="${c.k}" style="--c:${c.c}" role="button" tabindex="0" aria-label="${i+1}: ${esc(c.l)}, ${esc(c.n)}"><div class="L">${esc(c.l)}</div><div class="N">${esc(c.n)}</div><div class="C"></div><div class="pg"><i></i></div></div>`).join('')}</div>
+<div class="sortbar"><div class="msg" id="msg" aria-live="polite"></div><div class="row" style="margin:0"><span class="stats" id="sstats"></span><button class="btn ghost" id="reset">Reset</button></div></div>
+<div class="pool" id="pool"></div><h2>Sorted so far</h2><div class="board" id="board"></div>`;
+S.querySelectorAll('.zone').forEach(z=>{z.onclick=()=>{if(sel)drop(sel,z.dataset.k)};z.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,z.dataset.k)}}});
+$('reset').onclick=sortStart;idleMsg();renderPool();renderBoard()}
+function idleMsg(){msg('<span class="mouse">Drag each item up into the pillar it belongs to.</span><span class="touch">Press and hold an item, then drag it to a pillar. Or tap it, then tap a pillar.</span>','',true)}
+function renderPool(){const el=$('pool');if(!el)return;const d=D,total=d.items.length;
+if(pool.length){el.className='pool';el.innerHTML=pool.map((x,n)=>`<button class="chip" data-i="${n}">${esc(x.t)}</button>`).join('');el.querySelectorAll('.chip').forEach(bindChip)}
+else{const p=prog(d.id);el.className='pool done';el.innerHTML=`<div class="big">All ${total} sorted</div><p class="hint" style="font-size:16px">${wrong===0?'No mistakes. Perfect run.':`${wrong} wrong ${wrong===1?'drop':'drops'} along the way.`}${p.best!==null?` Your best: ${p.best} wrong.`:''}</p><button class="btn" id="again">Shuffle and go again</button>`;$('again').onclick=sortStart}
+$('sstats').innerHTML=`Sorted <b>${total-pool.length}</b> / ${total} &nbsp;·&nbsp; Wrong drops <b>${wrong}</b>`;
+S.querySelectorAll('.zone').forEach(z=>{const k=z.dataset.k,n=d.cats.find(c=>c.k===k).items.length,h=placed[k].length;z.querySelector('.C').textContent=`${h} / ${n}`;z.querySelector('.pg i').style.width=(h/n*100)+'%';z.classList.toggle('armed',!!sel);z.classList.toggle('full',h===n)})}
+function renderBoard(){$('board').innerHTML=D.cats.map(c=>`<div class="col" style="--c:${c.c}"><h3>${esc(c.l)} · ${esc(c.n)}</h3><ul>${placed[c.k].length?placed[c.k].map(t=>`<li${t===lastT?' class="new"':''}>${esc(t)}</li>`).join(''):'<li class="empty">Nothing yet</li>'}</ul></div>`).join('')}
+function msg(t,c,html){const m=$('msg');if(html)m.innerHTML=t;else m.textContent=t;m.className='msg '+(c||'')}
+function flash(k,c){const z=S.querySelector(`.zone[data-k="${k}"]`);z.classList.remove('flash-ok','flash-bad');void z.offsetWidth;z.classList.add(c);setTimeout(()=>z.classList.remove(c),600)}
+function drop(item,k){sel=null;const d=D,c=d.byK[k],right=item.k===k;
+if(right){if(!firstTry.has(item.t))rec(d,item.t,true);pool.splice(pool.indexOf(item),1);placed[k].push(item.t);lastT=item.t;flash(k,'flash-ok');buzz(15);msg(`Correct. “${item.t}” is ${c.l} · ${c.n}.`,'ok');
+if(!pool.length){const p=prog(d.id);if(p.best===null||wrong<p.best){p.best=wrong;save(d.id)}}renderPool();renderBoard()}
+else{wrong++;if(!firstTry.has(item.t)){firstTry.add(item.t);rec(d,item.t,false)}flash(k,'flash-bad');buzz([40,60,40]);msg(`Not ${c.n}. Try another pillar for “${item.t}”.`,'bad');renderPool();const ch=document.querySelector(`.chip[data-i="${pool.indexOf(item)}"]`);if(ch){ch.classList.add('bad');setTimeout(()=>ch.classList.remove('bad'),400)}}}
+function selectChip(item){sel=sel===item?null:item;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',pool[+x.dataset.i]===sel));S.querySelectorAll('.zone').forEach(z=>z.classList.toggle('armed',!!sel));if(sel)msg(`Selected “${item.t}”. Now tap a pillar or press 1–${D.cats.length}.`);else idleMsg()}
+function bindChip(c){const item=pool[+c.dataset.i];let g=null,over=null,raf=null,ly=0;
+const zoneAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('.zone')};
+const scroll=()=>{const m=70;if(ly>innerHeight-m)scrollBy(0,12);else if(ly<m)scrollBy(0,-12);raf=requestAnimationFrame(scroll)};
+const place=(x,y)=>{ly=y;g.style.left=x+'px';g.style.top=y+'px';const z=zoneAt(x,y);if(z!==over){over&&over.classList.remove('over');over=z;z&&z.classList.add('over')}};
+const lift=(x,y)=>{g=c.cloneNode(true);g.classList.add('dragghost');g.classList.remove('sel');document.body.appendChild(g);c.classList.add('lift');buzz(10);ly=y;raf=requestAnimationFrame(scroll);place(x,y)};
+const finish=(x,y,tapped)=>{cancelAnimationFrame(raf);if(g){g.remove();g=null;c.classList.remove('lift');over&&over.classList.remove('over');over=null;const z=zoneAt(x,y);if(z)drop(item,z.dataset.k)}else if(tapped)selectChip(item)};
+c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button>0)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;
+const mv=ev=>{if(!g&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6)lift(ev.clientX,ev.clientY);if(g)place(ev.clientX,ev.clientY)};
+const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);finish(ev.clientX,ev.clientY,true)};
+addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+c.addEventListener('touchstart',e=>{if(e.touches.length>1)return;const t=e.touches[0],sx=t.clientX,sy=t.clientY;let moved=false,lx=sx,lyy=sy;
+const timer=setTimeout(()=>{if(!moved)lift(lx,lyy)},170);
+const mv=ev=>{const p=ev.touches[0];lx=p.clientX;lyy=p.clientY;if(g){ev.preventDefault();place(lx,lyy)}else if(Math.hypot(lx-sx,lyy-sy)>8){moved=true;clearTimeout(timer)}};
+const end=ev=>{clearTimeout(timer);c.removeEventListener('touchmove',mv);c.removeEventListener('touchend',end);c.removeEventListener('touchcancel',end);const wasDrag=!!g;finish(lx,lyy,!moved&&ev.type==='touchend');if(ev.cancelable&&(wasDrag||!moved))ev.preventDefault()};
+c.addEventListener('touchmove',mv,{passive:false});c.addEventListener('touchend',end);c.addEventListener('touchcancel',end)},{passive:true});
+c.addEventListener('contextmenu',e=>e.preventDefault());
+c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=item;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));S.querySelectorAll('.zone').forEach(z=>z.classList.add('armed'));msg(`Selected “${item.t}”. Press 1–${D.cats.length} or choose a pillar.`)}})}
+
+/* ===== Quiz ===== */
+let qz={deck:[],i:0,score:0,missed:[],answered:false,label:'All'};const app=$('app');
+function renderQSet(){const d=D,w=weak(d),nm=d.items.filter(x=>status(stat(d,x.t))!=='m');
+const sets=[['All',`All ${d.items.length}`,d.items],['Needs work',`Needs work (${w.length})`,w],['Not mastered',`Not mastered (${nm.length})`,nm]];
+$('qset').innerHTML=sets.map(([k,l,a],i)=>`<button class="pill" data-i="${i}" aria-pressed="${qz.label===k}"${a.length?'':' disabled'}>${l}</button>`).join('');
+$('qset').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{const s=sets[+b.dataset.i];startQuiz(s[2],s[0]);renderQSet()})}
+function startQuiz(list,label){qz={deck:shuf(list.slice()),i:0,score:0,missed:[],answered:false,label};$('qlabel').textContent=label==='All'?'':`Practising: ${label}`;showQ()}
+function qstats(){const{deck,i,answered,score}=qz;$('stats').innerHTML=`Score <b>${score}</b> / ${i+(answered?1:0)} &nbsp;·&nbsp; Question <b>${Math.min(i+1,deck.length)}</b> of ${deck.length}`;$('bar').style.width=((i+(answered?1:0))/deck.length*100)+'%'}
+function showQ(){qz.answered=false;const d=D,q=qz.deck[qz.i],n=d.cats.length;
+app.innerHTML=`<div class="card"><div class="qn">Question ${qz.i+1}</div><div class="q">${esc(d.ask(q.t))}</div>
+<div class="opts">${d.cats.map(c=>`<button class="opt" data-k="${c.k}" style="--c:${c.c}" aria-label="${esc(c.l)}, ${esc(c.n)}"><span class="ltr">${esc(c.l)}</span>${esc(c.n)}</button>`).join('')}</div>
+<div class="fb" id="fb" aria-live="polite"></div>
+<div class="row"><span class="hint mouse">Tip: press 1–${n} to answer, Enter for next</span><span></span><button class="btn" id="next" disabled>${qz.i+1<qz.deck.length?'Next question':'See results'}</button></div></div>`;
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.k));$('next').onclick=nextQ;qstats()}
+function pick(k){if(qz.answered)return;qz.answered=true;const d=D,q=qz.deck[qz.i],ok=k===q.k;if(ok)qz.score++;else qz.missed.push({...q,you:k});rec(d,q.t,ok);
+app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const bk=b.dataset.k;b.classList.add(bk===q.k?'correct':bk===k?'wrong':'dim')});
+const c=d.byK[q.k];buzz(ok?15:[40,60,40]);const fb=$('fb');fb.className='fb '+(ok?'ok':'bad');
+fb.innerHTML=`${ok?'Correct. It falls under':'Not quite. The answer is'} ${esc(c.l)} · ${esc(c.n)}.<p class="why">${esc(q.d)}</p>`;
+const nx=$('next');nx.disabled=false;nx.focus();qstats()}
+function nextQ(){if(!qz.answered)return;qz.i++;if(qz.i<qz.deck.length)showQ();else doneQ()}
+function doneQ(){qz.answered=false;const d=D,{score,deck,missed}=qz,pct=Math.round(score/deck.length*100);
+const p=prog(d.id);p.q.push({at:today(),sc:score,n:deck.length,set:qz.label});p.q=p.q.slice(-30);save(d.id);
+$('stats').textContent='Finished';$('bar').style.width='100%';
+app.innerHTML=`<div class="card"><div class="qn">Your result</div><div class="big">${score} / ${deck.length}</div><div class="hint" style="font-size:16px">${pct}% correct</div>
+<div class="row" style="justify-content:flex-start">${missed.length?'<button class="btn" id="retry">Retry the ones I missed</button><button class="btn ghost" id="drill">Drill them as flashcards</button>':''}<button class="btn ghost" id="again2">Start over</button></div>
+${missed.length?`<ul class="miss">${missed.map(m=>`<li>${esc(m.t)}<small>Answer: ${esc(d.byK[m.k].l)} · ${esc(d.byK[m.k].n)}, you chose ${esc(d.byK[m.you].n)}. ${esc(m.d)}</small></li>`).join('')}</ul>`:'<p>Perfect score.</p>'}</div>`;
+const r=$('retry');if(r){r.onclick=()=>{startQuiz(missed.map(({t,k,d})=>({t,k,d})),'Missed');renderQSet()};$('drill').onclick=()=>{startCards('weak');location.hash=d.id+'-cards'}}
+$('again2').onclick=()=>{startQuiz(d.items,'All');renderQSet()}}
+
+/* ===== Flashcards ===== */
+const C=$('v-cards');let cs={queue:[],shown:false,known:0,total:0,filter:'all'};
+function cardList(f){const d=D;if(f==='all')return d.items;if(f==='weak')return weak(d).length?weak(d):d.items.filter(x=>status(stat(d,x.t))!=='m');return d.items.filter(x=>x.k===f)}
+function startCards(f){cs={queue:shuf(cardList(f).slice()),shown:false,known:0,filter:f,total:0};cs.total=cs.queue.length;renderCards()}
+function renderCards(){const d=D,f=cs.filter,wn=weak(d).length;
+const pills=[['all','All'],['weak',wn?`Needs work (${wn})`:'Not mastered'],...d.cats.map(c=>[c.k,c.n])];
+let body;const it=cs.queue[0];
+if(!it)body=`<div class="card" style="text-align:center"><div class="big">Deck cleared</div><p class="hint" style="font-size:16px">You marked all ${cs.total} as known this round.</p><div class="row" style="justify-content:center"><button class="btn" id="cagain">Shuffle and go again</button><a class="btn ghost" href="#${d.id}-quiz">Take the quiz</a></div></div>`;
+else{const c=d.byK[it.k];body=`<div class="row" style="margin:0 0 10px"><span class="hint">Space to flip · 1 still learning · 2 got it</span><span class="stats"><b>${cs.queue.length}</b> left · <b>${cs.known}</b> known</span></div>
+<div class="bar"><i style="width:${cs.known/cs.total*100}%"></i></div>
+<div class="card fc" style="--c:${cs.shown?c.c:'var(--line)'}"><div class="term">${esc(it.t)}</div>${cs.shown?`<span class="tag" style="--c:${c.c}">${esc(c.l)} · ${esc(c.n)}</span><p class="def">${esc(it.d)}</p>`:`<p class="hint">Which pillar, and what is it?</p>`}</div>
+${cs.shown?`<div class="acts"><button class="btn ghost" id="cno">Still learning</button><button class="btn" id="cyes">Got it</button></div>`:`<div class="acts" style="grid-template-columns:1fr"><button class="btn" id="cflip">Show answer</button></div>`}`}
+C.innerHTML=`<div class="pills">${pills.map(([k,l])=>`<button class="pill" data-f="${k}" aria-pressed="${f===k}">${esc(l)}</button>`).join('')}</div>${body}`;
+C.querySelectorAll('.pill').forEach(b=>b.onclick=()=>startCards(b.dataset.f));
+const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};on('cflip',flip);on('cyes',()=>grade(true));on('cno',()=>grade(false));on('cagain',()=>startCards(cs.filter))}
+function flip(){if(!cs.queue.length||cs.shown)return;cs.shown=true;renderCards();const b=$('cyes');b&&b.focus()}
+function grade(ok){if(!cs.shown)return;const it=cs.queue.shift();rec(D,it.t,ok);buzz(ok?15:30);if(ok)cs.known++;else cs.queue.splice(Math.min(3,cs.queue.length),0,it);cs.shown=false;renderCards();const b=$('cflip');b&&b.focus()}
+
+/* ===== Progress ===== */
+function renderProg(){const d=D,p=prog(d.id),m=mastered(d).length,seen=d.items.filter(x=>status(stat(d,x.t))!=='u').length;
+const ord={w:0,l:1,u:2,m:3};const rows=d.items.slice().sort((a,b)=>{const sa=stat(d,a.t),sb=stat(d,b.t);return ord[status(sa)]-ord[status(sb)]||sb.w-sa.w});
+$('v-progress').innerHTML=`<div class="grid2"><div class="card"><div class="qn">Mastery</div><div class="big">${m} / ${d.items.length}</div><p class="hint" style="margin:0 0 14px">Mastered means answered right twice in a row. ${seen} of ${d.items.length} seen so far. <span class="where"></span></p>
+${d.cats.map(c=>{const n=c.items.length,h=c.items.filter(([t])=>status(stat(d,t))==='m').length;return `<div class="mrow" style="--c:${c.c}"><span><b style="color:${c.c}">${esc(c.l)}</b> ${esc(c.n)}</span><div class="pg"><i style="width:${h/n*100}%"></i></div><span>${h} / ${n}</span></div>`}).join('')}</div>
+<div class="card"><div class="qn">Recent quizzes</div>${p.q.length?`<table><tbody>${p.q.slice(-8).reverse().map(r=>`<tr><td>${esc(fmtDay(r.at))}</td><td>${esc(r.set||'All')}</td><td class="n">${r.sc} / ${r.n}</td><td class="n">${Math.round(r.sc/r.n*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No quizzes finished yet.</p>'}
+<p class="hint" style="margin-top:14px">Best drag &amp; drop run: <b style="color:var(--text)">${p.best===null?'not finished yet':p.best+' wrong drops'}</b></p>
+<div class="row" style="justify-content:flex-start"><button class="btn ghost" id="preset">Reset progress</button></div>
+<div class="confirm" id="pconf"><span class="hint">Clear all progress for this deck?</span><button class="btn warn" id="pyes">Clear it</button><button class="btn ghost" id="pno">Keep it</button></div></div></div>
+<h2>Every item</h2><div class="card" style="padding:8px 16px"><table><thead><tr><th>Item</th><th class="hide-s">Pillar</th><th class="n">Right</th><th class="n">Wrong</th><th>Status</th></tr></thead><tbody>
+${rows.map(x=>{const s=stat(d,x.t),st=status(s),c=d.byK[x.k];return `<tr><td>${esc(x.t)}</td><td class="hide-s" style="color:${c.c};white-space:nowrap">${esc(c.n)}</td><td class="n">${s.r}</td><td class="n">${s.w}</td><td><span class="st ${st}">${STL[st]}</span></td></tr>`}).join('')}</tbody></table></div>`;
+$('preset').onclick=()=>$('pconf').classList.add('on');$('pno').onclick=()=>$('pconf').classList.remove('on');
+$('pyes').onclick=()=>{PR[d.id]=clean();save(d.id);renderProg()};setWhere()}
+
+/* ===== Keyboard ===== */
+document.addEventListener('keydown',e=>{if(view==='hub'||e.metaKey||e.ctrlKey||e.altKey)return;const n=D.cats.length,num=+e.key,isNum=num>=1&&num<=9;
+const onCtl=e.target.closest&&e.target.closest('button,a');
+if(view==='sort'&&sel&&isNum&&num<=n)drop(sel,D.cats[num-1].k);
+else if(view==='quiz'&&qz.i<qz.deck.length){if(!qz.answered&&isNum&&num<=n)pick(D.cats[num-1].k);else if(qz.answered&&e.key==='Enter'&&!onCtl)nextQ()}
+else if(view==='cards'&&cs.queue.length){if((e.key===' '||e.key==='Enter')&&!onCtl){e.preventDefault();flip()}else if(cs.shown&&num===1)grade(false);else if(cs.shown&&num===2)grade(true)}});
+
+route();
+}
+</script></body></html>
