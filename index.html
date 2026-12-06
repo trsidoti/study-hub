@@ -340,18 +340,20 @@ const gMult=()=>Math.min(5,1+Math.floor(gm.streak/5));
 const gLevel=()=>1+Math.floor(gm.right/6);
 function tone(fs){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)})}catch(e){}}
 function gameReset(){cancelAnimationFrame(gRaf);gm={st:'idle'}}
-function gameFrame(over){const d=D;G.innerHTML=`<div class="ghud"><span>Score<b id="gs">0</b></span><span>Streak<b id="gk">0</b></span><span>Level<b id="gl">1</b></span><span class="lives" id="gv" role="img"></span><span class="gb"><button class="btn ghost" id="gsnd" aria-pressed="${snd}">Sound ${snd?'on':'off'}</button><button class="btn ghost" id="gp">Pause</button></span></div>
+function gameFrame(over){const d=D;G.innerHTML=`<div class="ghud"><span>Score<b id="gs">0</b></span><span>Streak<b id="gk">0</b></span><span>Level<b id="gl">1</b></span><span class="lives" id="gv" role="img"></span><span class="gb"><button class="btn ghost" id="gsnd" aria-pressed="${snd}">Sound ${snd?'on':'off'}</button><button class="btn ghost" id="gr">Restart</button><button class="btn ghost" id="gp">Pause</button></span></div>
 <div class="field" id="gf"><div class="gbar" id="gbar"></div><div id="gc"></div><div class="gover" id="go"${over?'':' hidden style="display:none"'}>${over||''}</div></div>
 <div class="gmsg" id="gm" aria-live="polite"></div>
 <div class="gkeys">${d.cats.map((c,i)=>`<button class="gkey" data-k="${c.k}" style="--c:${c.c}" aria-label="${i+1}: ${esc(c.l)}, ${esc(c.n)}"><b>${esc(c.l)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>
-<p class="hint mouse" style="margin:12px 0 0">Keys 1–${d.cats.length} match the pillars in order. P pauses.</p>`;
+<p class="hint mouse" style="margin:12px 0 0">Keys 1–${d.cats.length} match the buttons in order. P pauses, R restarts.</p>`;
 G.querySelectorAll('.gkey').forEach(b=>b.onclick=()=>gameHit(b.dataset.k));
 $('gsnd').onclick=()=>{snd=!snd;$('gsnd').textContent='Sound '+(snd?'on':'off');$('gsnd').setAttribute('aria-pressed',snd);tone([660])};
-$('gp').onclick=()=>gm.st==='pause'?gameResume():gamePause();gameHud()}
+$('gr').onclick=gameRestart;$('gp').onclick=()=>gm.st==='pause'?gameResume():gamePause();gameHud()}
 function gameHud(){const on=gm.st==='play'||gm.st==='pause',l=on?gm.lives:LIVES;$('gs').textContent=(gm.score||0).toLocaleString();$('gk').textContent=on?gm.streak+(gMult()>1?` ×${gMult()}`:''):0;$('gl').textContent=on?gLevel():1;
-$('gv').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<l?'':'off'}"></i>`).join('');$('gv').setAttribute('aria-label',`${l} of ${LIVES} lives left`);$('gp').style.visibility=on?'':'hidden';$('gp').textContent=gm.st==='pause'?'Resume':'Pause'}
+$('gv').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<l?'':'off'}"></i>`).join('');$('gv').setAttribute('aria-label',`${l} of ${LIVES} lives left`);$('gp').style.visibility=$('gr').style.visibility=on?'':'hidden';$('gp').textContent=gm.st==='pause'?'Resume':'Pause'}
 function gOverlay(h){const o=$('go');o.innerHTML=h||'';o.hidden=!h;o.style.display=h?'':'none'}
 function gameIntro(){const hi=prog(D.id).hi;gameFrame(`<h2>Stamp It</h2><p>Cards fall one at a time. Hit the right category before each one lands. Three misses and you’re out.</p><p>Five in a row raises your multiplier. Ten in a row wins back a life.</p>${hi?`<p>High score: <b style="color:var(--text)">${hi.toLocaleString()}</b></p>`:''}<button class="btn" id="gstart">Start game</button>`);$('gstart').onclick=gameStart}
+/* Restarting mid-run still keeps a new high score */
+function gameRestart(){if(gm.st!=='play'&&gm.st!=='pause')return;const p=prog(D.id);if(gm.score>(p.hi||0)){p.hi=gm.score;save(D.id)}gameStart()}
 function gameStart(){cancelAnimationFrame(gRaf);gm={st:'play',score:0,streak:0,top:0,right:0,lives:LIVES,q:[],cur:null,p:0,hold:0,missed:[]};gameFrame('');gameNext();gameRun()}
 function gameRun(){let last=performance.now();cancelAnimationFrame(gRaf);const f=now=>{if(gm.st!=='play')return;const dt=Math.min(100,Math.max(0,now-last));last=now;gameTick(dt);if(gm.st==='play')gRaf=requestAnimationFrame(f)};gRaf=requestAnimationFrame(f)}
 function gameNext(){if(!gm.q.length){gm.q=shuf(D.items.slice());if(gm.cur&&gm.q[0].t===gm.cur.t)gm.q.push(gm.q.shift())}
@@ -384,6 +386,7 @@ G.innerHTML=`<div class="card"><div class="qn">Game over</div><div class="big">$
 $('gagain').onclick=gameStart;$('gdrill').onclick=()=>{startCards('weak');location.hash=d.id+'-cards'}}
 function gameKey(e,num,onCtl){if(e.repeat)return;if(num>=1&&num<=D.cats.length)gameHit(D.cats[num-1].k);
 else if(e.key==='p'||e.key==='P'){if(gm.st==='pause')gameResume();else gamePause()}
+else if(e.key==='r'||e.key==='R')gameRestart();
 else if(e.key==='Enter'&&!onCtl){if(gm.st==='idle'||gm.st==='over')gameStart();else if(gm.st==='pause')gameResume()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gamePause()});
 addEventListener('resize',()=>{if((gm.st==='play'||gm.st==='pause')&&$('gcard')&&view==='game'){gm.drop=Math.max(0,$('gf').clientHeight-$('gcard').offsetHeight-10);gamePos()}});
