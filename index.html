@@ -103,6 +103,7 @@ h2{font-size:15px;color:var(--muted);margin:28px 0 10px;font-weight:800}
 .gkey b{font-size:24px;line-height:1;color:var(--c)}.gkey:hover{border-color:var(--c)}.gkey:active{transform:translateY(2px)}.gkey:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .gover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:var(--card2)}.gover p{margin:0;max-width:44ch;color:var(--muted)}.gover h2{margin:0;color:var(--text);font-size:clamp(28px,6vw,40px);line-height:1.1}
 @media(max-width:600px){.field{height:clamp(190px,calc(100dvh - 415px),480px)}.gmsg{min-height:40px;padding:4px 2px;font-size:14px}.ghud{gap:6px 14px}.ghud b{font-size:17px}.gkey{flex-direction:column;gap:4px;text-align:center;padding:8px 4px;font-size:12px;justify-content:center;min-height:48px}.gkey b{font-size:20px}.gkeys{gap:6px}.pstamp .t{font-size:17px}}
+.lb{margin-top:16px}.lb h2{margin:0 0 12px;color:var(--text);font-size:18px}.lbrow{display:flex;gap:8px;margin:8px 0}.lbrow input{flex:1;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.lbrow input:focus-visible{outline:2px solid var(--hi);outline-offset:1px}.lb form{margin:0 0 16px}.lb form p{margin:0}.lb th:first-child,.lb td:first-child{width:56px}.lb tr.me td{background:color-mix(in srgb,var(--hi) 12%,transparent);font-weight:700}
 /* Hub + progress */
 .hero{margin:6px 0 22px}.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}.hero p{color:var(--muted);margin:0;max-width:60ch}
 .decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
@@ -233,7 +234,7 @@ if(m==='hub'){tabs.hidden=true;$('crumb').textContent='';renderHub();document.ti
 else{tabs.hidden=false;$('crumb').textContent='/ '+D.title;document.title=D.title+' · Study Hub';
 document.documentElement.style.setProperty('--grad',D.grad);
 tabs.innerHTML=MODES.map(([k,l])=>`<a role="tab" href="#${D.id}-${k}" aria-selected="${k===m}">${l}</a>`).join('');
-if(m==='progress')renderProg();if(m==='quiz')renderQSet();if(m==='sort')renderPool();if(m==='game'&&gm.st==='idle')gameIntro()}scrollTo(0,0)}
+if(m==='progress')renderProg();if(m==='quiz')renderQSet();if(m==='sort')renderPool();if(m==='game'){if(gm.st==='idle')gameIntro();else if(gm.st==='over')lbShow()}}scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* ===== Hub ===== */
@@ -344,14 +345,14 @@ function gameFrame(over){const d=D;G.innerHTML=`<div class="ghud"><span>Score<b 
 <div class="field" id="gf"><div class="gbar" id="gbar"></div><div id="gc"></div><div class="gover" id="go"${over?'':' hidden style="display:none"'}>${over||''}</div></div>
 <div class="gmsg" id="gm" aria-live="polite"></div>
 <div class="gkeys">${d.cats.map((c,i)=>`<button class="gkey" data-k="${c.k}" style="--c:${c.c}" aria-label="${i+1}: ${esc(c.l)}, ${esc(c.n)}"><b>${esc(c.l)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>
-<p class="hint mouse" style="margin:12px 0 0">Keys 1–${d.cats.length} match the buttons in order. P pauses, R restarts.</p>`;
+<p class="hint mouse" style="margin:12px 0 0">Keys 1–${d.cats.length} match the buttons in order. P pauses, R restarts.</p>${over?lbBox():''}`;
 G.querySelectorAll('.gkey').forEach(b=>b.onclick=()=>gameHit(b.dataset.k));
 $('gsnd').onclick=()=>{snd=!snd;$('gsnd').textContent='Sound '+(snd?'on':'off');$('gsnd').setAttribute('aria-pressed',snd);tone([660])};
 $('gr').onclick=gameRestart;$('gp').onclick=()=>gm.st==='pause'?gameResume():gamePause();gameHud()}
 function gameHud(){const on=gm.st==='play'||gm.st==='pause',l=on?gm.lives:LIVES;$('gs').textContent=(gm.score||0).toLocaleString();$('gk').textContent=on?gm.streak+(gMult()>1?` ×${gMult()}`:''):0;$('gl').textContent=on?gLevel():1;
 $('gv').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<l?'':'off'}"></i>`).join('');$('gv').setAttribute('aria-label',`${l} of ${LIVES} lives left`);$('gp').style.visibility=$('gr').style.visibility=on?'':'hidden';$('gp').textContent=gm.st==='pause'?'Resume':'Pause'}
 function gOverlay(h){const o=$('go');o.innerHTML=h||'';o.hidden=!h;o.style.display=h?'':'none'}
-function gameIntro(){const hi=prog(D.id).hi;gameFrame(`<h2>Stamp It</h2><p>Cards fall one at a time. Hit the right category before each one lands. Three misses and you’re out.</p><p>Five in a row raises your multiplier. Ten in a row wins back a life.</p>${hi?`<p>High score: <b style="color:var(--text)">${hi.toLocaleString()}</b></p>`:''}<button class="btn" id="gstart">Start game</button>`);$('gstart').onclick=gameStart}
+function gameIntro(){const hi=prog(D.id).hi;gameFrame(`<h2>Stamp It</h2><p>Cards fall one at a time. Hit the right category before each one lands. Three misses and you’re out.</p><p>Five in a row raises your multiplier. Ten in a row wins back a life.</p>${hi?`<p>High score: <b style="color:var(--text)">${hi.toLocaleString()}</b></p>`:''}<button class="btn" id="gstart">Start game</button>`);$('gstart').onclick=gameStart;lbShow()}
 /* Restarting mid-run still keeps a new high score */
 function gameRestart(){if(gm.st!=='play'&&gm.st!=='pause')return;const p=prog(D.id);if(gm.score>(p.hi||0)){p.hi=gm.score;save(D.id)}gameStart()}
 function gameStart(){cancelAnimationFrame(gRaf);gm={st:'play',score:0,streak:0,top:0,right:0,lives:LIVES,q:[],cur:null,p:0,hold:0,missed:[]};gameFrame('');gameNext();gameRun()}
@@ -382,7 +383,7 @@ const seen=new Map();gm.missed.forEach(m=>seen.set(m.it.t,m));
 G.innerHTML=`<div class="card"><div class="qn">Game over</div><div class="big">${gm.score.toLocaleString()}</div><p class="hint" style="font-size:16px;margin:0">${isHi?(old?`New high score. You beat ${old.toLocaleString()}.`:'Your first high score.'):`High score: ${old.toLocaleString()}`}</p>
 <div class="kv" style="margin:18px 0 0"><div><b>${gm.right}</b>stamped right</div><div><b>${gm.top}</b>longest streak</div><div><b>${gLevel()}</b>level reached</div></div>
 <div class="row" style="justify-content:flex-start"><button class="btn" id="gagain">Play again</button><button class="btn ghost" id="gdrill">Drill misses as flashcards</button></div>
-<ul class="miss">${[...seen.values()].map(({it,you})=>`<li>${esc(it.t)}<small>Answer: ${esc(d.byK[it.k].l)} · ${esc(d.byK[it.k].n)}${you?`, you chose ${esc(d.byK[you].n)}`:', it landed first'}. ${esc(it.d)}</small></li>`).join('')}</ul></div>`;
+</div>${lbBox()}<div class="card" style="margin-top:16px"><div class="qn">What you missed</div><ul class="miss">${[...seen.values()].map(({it,you})=>`<li>${esc(it.t)}<small>Answer: ${esc(d.byK[it.k].l)} · ${esc(d.byK[it.k].n)}${you?`, you chose ${esc(d.byK[you].n)}`:', it landed first'}. ${esc(it.d)}</small></li>`).join('')}</ul></div>`;scrollTo(0,0);lbShow();
 $('gagain').onclick=gameStart;$('gdrill').onclick=()=>{startCards('weak');location.hash=d.id+'-cards'}}
 function gameKey(e,num,onCtl){if(e.repeat)return;if(num>=1&&num<=D.cats.length)gameHit(D.cats[num-1].k);
 else if(e.key==='p'||e.key==='P'){if(gm.st==='pause')gameResume();else gamePause()}
@@ -390,6 +391,34 @@ else if(e.key==='r'||e.key==='R')gameRestart();
 else if(e.key==='Enter'&&!onCtl){if(gm.st==='idle'||gm.st==='over')gameStart();else if(gm.st==='pause')gameResume()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gamePause()});
 addEventListener('resize',()=>{if((gm.st==='play'||gm.st==='pause')&&$('gcard')&&view==='game'){gm.drop=Math.max(0,$('gf').clientHeight-$('gcard').offsetHeight-10);gamePos()}});
+
+/* ===== Public leaderboard (website only). Each post is write-once; the database rules refuse edits, deletes and odd values ===== */
+const LBH=location.hostname,LBTEST=LBH==='localhost',LBON=LBTEST||LBH.endsWith('.github.io');
+const lbUrl=d=>`https://study-hub-8f0dc-default-rtdb.firebaseio.com/scores/${LBTEST?'test':''}${d.id}`;
+const LBK='studyhub-player',rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghijklmnopqrstuvwxyz012345'[x%32]).join('');
+let me={};try{me=JSON.parse(localStorage.getItem(LBK)||'{}')||{}}catch(e){}if(!me.p)me.p=rid(8);if(!me.posted)me.posted={};
+const meSave=()=>{try{localStorage.setItem(LBK,JSON.stringify(me))}catch(e){}};
+const BADW=atob('ZnVjayBzaGl0IGN1bnQgbmlnZ2VyIG5pZ2dhIGZhZ2dvdCBiaXRjaCB3aG9yZSBzbHV0IHJhcGlzdCBuYXppIGhpdGxlciBwZW5pcyB2YWdpbmEgcHVzc3kgYXNzaG9sZSByZXRhcmQga2lrZSBjaGluaw==').split(' ');
+const rude=n=>{const t=n.toLowerCase().replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c])).replace(/[^a-z]/g,'');return BADW.some(w=>t.includes(w))};
+const lbBox=()=>LBON?`<section class="card lb" aria-label="Leaderboard"><h2>Leaderboard</h2><div id="lbf"></div><div id="lbl"><p class="hint">Loading scores…</p></div></section>`:'';
+function lbShow(note){if(!LBON||!$('lbf'))return;lbForm(note);lbLoad()}
+function lbForm(note){const d=D,hi=prog(d.id).hi||0,f=$('lbf');
+if(note||hi<100||hi<=(me.posted[d.id]||0)){f.innerHTML=note?`<p class="fb ok" style="margin:0 0 12px" role="status">${esc(note)}</p>`:'';return}
+f.innerHTML=`<form id="lbform"><label for="lbn">Post your high score of <b>${hi.toLocaleString()}</b></label><div class="lbrow"><input id="lbn" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Nickname" value="${esc(me.n||'')}"><button class="btn" id="lbgo">Post score</button></div><p class="hint" id="lbe" role="status">Anyone with the link can see it. Use a nickname, not your full name.</p></form>`;
+$('lbform').onsubmit=e=>{e.preventDefault();lbPost(d,hi)}}
+async function lbPost(d,hi){const n=$('lbn').value.trim().replace(/\s+/g,' '),er=t=>{const e=$('lbe');if(e){e.textContent=t;e.style.color='var(--bad)'}};
+if(!/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,11}$/.test(n))return er('Use 2 to 12 letters or numbers, starting with a letter or number.');
+if(rude(n))return er('Please pick a different nickname.');
+const b=$('lbgo');b.disabled=true;b.textContent='Posting…';
+try{const r=await fetch(`${lbUrl(d)}/${rid(16)}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,s:hi,p:me.p,t:{'.sv':'timestamp'}})});if(!r.ok)throw 0;
+me.n=n;me.posted[d.id]=hi;meSave();if(D===d)lbShow('Your score is on the board.')}
+catch(e){b.disabled=false;b.textContent='Post score';er('That didn’t post. Check your connection and try again.')}}
+async function lbLoad(){const d=D,el=$('lbl');try{const r=await fetch(`${lbUrl(d)}.json?orderBy=%22s%22&limitToLast=200`,{cache:'no-store'});if(!r.ok)throw 0;
+const seen=new Set(),rows=Object.values(await r.json()||{}).filter(x=>x&&!rude(x.n)).sort((a,b)=>b.s-a.s||a.t-b.t).filter(x=>{const k=x.p+x.n.toLowerCase();return !seen.has(k)&&seen.add(k)});
+const row=(x,i)=>`<tr${x.p===me.p?' class="me"':''}><td class="n">${i+1}</td><td>${esc(x.n)}${x.p===me.p?' <span class="hint">you</span>':''}</td><td class="n">${x.s.toLocaleString()}</td></tr>`;
+const mine=rows.findIndex(x=>x.p===me.p);
+el.innerHTML=rows.length?`<table><thead><tr><th class="n">Rank</th><th>Player</th><th class="n">Score</th></tr></thead><tbody>${rows.slice(0,10).map(row).join('')}${mine>9?row(rows[mine],mine):''}</tbody></table>`:'<p class="hint">No scores yet. Be the first on the board.</p>'}
+catch(e){el.innerHTML='<p class="hint">The leaderboard can’t load right now. The game still works.</p>'}}
 
 /* ===== Progress ===== */
 function renderProg(){const d=D,p=prog(d.id),m=mastered(d).length,seen=d.items.filter(x=>status(stat(d,x.t))!=='u').length;
@@ -406,7 +435,7 @@ $('preset').onclick=()=>$('pconf').classList.add('on');$('pno').onclick=()=>$('p
 $('pyes').onclick=()=>{PR[d.id]=clean();save(d.id);renderProg()};setWhere()}
 
 /* ===== Keyboard ===== */
-document.addEventListener('keydown',e=>{if(view==='hub'||e.metaKey||e.ctrlKey||e.altKey)return;const n=D.cats.length,num=+e.key,isNum=num>=1&&num<=9;
+document.addEventListener('keydown',e=>{if(view==='hub'||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;const n=D.cats.length,num=+e.key,isNum=num>=1&&num<=9;
 const onCtl=e.target.closest&&e.target.closest('button,a');
 if(view==='game'){gameKey(e,num,onCtl);return}
 if(view==='sort'&&sel&&isNum&&num<=n)drop(sel,D.cats[num-1].k);
