@@ -9,7 +9,7 @@
    IDEA: a recruiter's flash-card box: decks, tabs, cards you sort into pillars.
    PICTURE: the working board itself: pillar drop zones, cards, progress bars.
    COLOUR and TYPE: the original night-navy ground, one hue per pillar; Plus Jakarta Sans.
-   LAYOUT: hub of deck cards; each deck has Sort, Quiz, Cards and Progress tabs. */
+   LAYOUT: hub of deck cards; each deck has Sort, Quiz, Cards, Game and Progress tabs. */
 :root{color-scheme:dark;--bg:#111722;--card:#1a2230;--card2:#141b27;--line:#2a3445;--text:#e8edf5;--muted:#9aa7bb;--ok:#3ecf8e;--bad:#f2637a;--hi:#38d0f0}
 *{box-sizing:border-box;min-width:0}html,body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--text);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 main{margin:0 auto;max-width:1240px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
@@ -84,6 +84,25 @@ h2{font-size:15px;color:var(--muted);margin:28px 0 10px;font-weight:800}
 .tag{display:inline-flex;align-items:center;gap:8px;margin:0 auto;padding:5px 12px;border-radius:999px;font-weight:800;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
 .fc .def{font-size:16px;line-height:1.55;max-width:56ch;margin:0 auto;color:var(--text);opacity:.92}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+/* Game: benefits fall as postage stamps, you postmark them with a pillar */
+.ghud{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ghud b{color:var(--text);font-size:19px;margin-left:4px}.ghud .btn{padding:7px 12px;font-size:13px}.ghud .gb{margin-left:auto;display:flex;gap:6px}
+.lives{display:inline-flex;gap:4px;align-items:center}.lives i{width:14px;height:17px;border-radius:3px;background:var(--bad)}.lives i.off{background:var(--line)}
+.field{position:relative;height:clamp(230px,calc(100dvh - 350px),480px);background:var(--card2);border:1px solid var(--line);border-bottom:3px solid var(--bad);border-radius:14px 14px 4px 4px;overflow:hidden}
+.gbar{position:absolute;inset:0 0 auto;height:4px;background:var(--hi);transform-origin:left}
+.pstamp{position:absolute;top:8px;left:50%;width:min(340px,calc(100% - 24px));margin-left:calc(min(340px,100% - 24px)/-2);padding:18px 20px 12px;text-align:center;color:#141b27;background:#e8edf5;will-change:transform;
+-webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat,radial-gradient(circle 4px,#0000 96%,#000) -7px -7px/14px 14px round;mask:linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat,radial-gradient(circle 4px,#0000 96%,#000) -7px -7px/14px 14px round}
+.pstamp .t{font-weight:800;font-size:18px;line-height:1.25;text-wrap:balance}
+.pstamp .mk{height:40px;margin-top:8px;display:grid;place-items:center}
+.pstamp .mk span{--i:color-mix(in srgb,var(--c) 50%,#000);color:var(--i);border:3px solid var(--i);border-radius:6px;padding:2px 12px;font-weight:800;font-size:15px;transform:rotate(-4deg);animation:thump .18s ease-out}
+.pstamp.no{background:#ffd9df}
+@keyframes thump{from{transform:rotate(-4deg) scale(1.9);opacity:0}}
+.gmsg{min-height:44px;padding:8px 2px;font-weight:700;font-size:15px;display:flex;align-items:center}.gmsg.ok{color:var(--ok)}.gmsg.bad{color:var(--bad)}
+.gkeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gkey{all:unset;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 12px;border-radius:10px;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));font-size:14px;font-weight:700;line-height:1.2}
+.gkey b{font-size:24px;line-height:1;color:var(--c)}.gkey:hover{border-color:var(--c)}.gkey:active{transform:translateY(2px)}.gkey:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.gover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:var(--card2)}.gover p{margin:0;max-width:44ch;color:var(--muted)}.gover h2{margin:0;color:var(--text);font-size:clamp(28px,6vw,40px);line-height:1.1}
+@media(max-width:600px){.field{height:clamp(190px,calc(100dvh - 415px),480px)}.gmsg{min-height:40px;padding:4px 2px;font-size:14px}.ghud{gap:6px 14px}.ghud b{font-size:17px}.gkey{flex-direction:column;gap:4px;text-align:center;padding:8px 4px;font-size:12px;justify-content:center;min-height:48px}.gkey b{font-size:20px}.gkeys{gap:6px}.pstamp .t{font-size:17px}}
 /* Hub + progress */
 .hero{margin:6px 0 22px}.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}.hero p{color:var(--muted);margin:0;max-width:60ch}
 .decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
@@ -99,7 +118,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 .confirm{display:none;margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
 @media(max-width:900px){.zones,.board{grid-template-columns:repeat(var(--n3),minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media(max-width:600px){.opts{grid-template-columns:1fr}.q{font-size:19px}.zones{gap:6px;padding:6px 0 8px}.zone{padding:7px 8px;min-height:0;border-radius:10px}.zone .L{font-size:20px}.zone .N{font-size:10px;margin-top:3px}.zone .C{margin-top:2px;font-size:11px}.zone .pg{margin-top:5px;height:3px}.brand span{display:none}header{margin-bottom:10px}.tabs{margin-left:0;width:100%}.tabs a{flex:1;text-align:center;padding:8px 6px}.board{grid-template-columns:1fr 1fr}main{padding:16px 12px 40px}.card{padding:18px}.mrow{grid-template-columns:minmax(0,1fr) 54px}.mrow .pg{grid-column:1/-1;grid-row:2}.hide-s{display:none}}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.q{font-size:19px}.zones{gap:6px;padding:6px 0 8px}.zone{padding:7px 8px;min-height:0;border-radius:10px}.zone .L{font-size:20px}.zone .N{font-size:10px;margin-top:3px}.zone .C{margin-top:2px;font-size:11px}.zone .pg{margin-top:5px;height:3px}.brand span{display:none}header{margin-bottom:10px}.tabs{margin-left:0;width:100%}.tabs{flex-wrap:nowrap}.tabs a{flex:1 1 auto;text-align:center;padding:8px 3px;font-size:13px;white-space:nowrap}.board{grid-template-columns:1fr 1fr}main{padding:16px 12px 40px}.card{padding:18px}.mrow{grid-template-columns:minmax(0,1fr) 54px}.mrow .pg{grid-column:1/-1;grid-row:2}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main id="main">
 <header><a class="brand" href="#home">STAMPS <span>Study Hub</span></a><span class="crumb" id="crumb"></span><nav class="tabs" id="tabs" role="tablist" hidden></nav></header>
@@ -107,6 +126,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <section id="v-sort" hidden></section>
 <section id="v-quiz" hidden><div class="pills" id="qset"></div><div class="row" style="margin:0 0 10px"><span class="hint" id="qlabel"></span><div class="stats" id="stats"></div></div><div class="bar"><i id="bar"></i></div><div id="app"></div></section>
 <section id="v-cards" hidden></section>
+<section id="v-game" hidden></section>
 <section id="v-progress" hidden></section>
 </main>
 <script>
@@ -182,7 +202,7 @@ const fmtDay=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).
 /* ===== Progress: saved to the viewer's Claude account when possible, else this browser ===== */
 const LS='stamps-studyhub-v1';let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){PR={}}
 let where='this browser',dbRef=null,busy=false,tmr=null;const dirty=new Set();
-const clean=v=>({it:v&&typeof v.it==='object'&&v.it?v.it:{},q:v&&Array.isArray(v.q)?v.q.slice(-30):[],best:v&&typeof v.best==='number'?v.best:null,ts:v&&+v.ts||0});
+const clean=v=>({it:v&&typeof v.it==='object'&&v.it?v.it:{},q:v&&Array.isArray(v.q)?v.q.slice(-30):[],best:v&&typeof v.best==='number'?v.best:null,hi:v&&+v.hi||0,ts:v&&+v.ts||0});
 const prog=id=>PR[id]||(PR[id]=clean());
 const stat=(d,t)=>prog(d.id).it[t]||{r:0,w:0,s:0};
 const status=x=>x.s>=2?'m':(x.r+x.w===0?'u':(x.w>0&&x.s===0?'w':'l'));
@@ -201,29 +221,29 @@ snaps.forEach((s,i)=>{const id=DECKS[i].id;if(s.exists){const v=clean(s.data());
 dbRef=ref;where='your Claude account';try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){}setWhere();if(dirty.size)flush();
 if(view==='hub')renderHub();else if(view==='progress')renderProg()}catch(e){}})();
 
-/* ===== Routing: #home, #<deck>-sort, #<deck>-quiz, #<deck>-cards, #<deck>-progress ===== */
-const MODES=[['sort','Drag & Drop'],['quiz','Quiz'],['cards','Flashcards'],['progress','Progress']];
+/* ===== Routing: #home, #<deck>-sort, #<deck>-quiz, #<deck>-cards, #<deck>-game, #<deck>-progress ===== */
+const MODES=[['sort','Drag & Drop'],['quiz','Quiz'],['cards','Flashcards'],['game','Game'],['progress','Progress']];
 let D=null,view='hub',stDeck=null;
 function route(){const h=decodeURIComponent(location.hash.slice(1));const i=h.lastIndexOf('-');let id=h,m='sort';if(i>0){id=h.slice(0,i);m=h.slice(i+1)}
 const d=DECKS.find(x=>x.id===id);if(!d||!MODES.some(x=>x[0]===m)){show('hub');return}
-D=d;if(stDeck!==d){stDeck=d;sortStart();startQuiz(d.items,'All');startCards('all')}show(m)}
-function show(m){view=m;['hub','sort','quiz','cards','progress'].forEach(v=>$('v-'+v).hidden=v!==m);
-$('main').className=(m==='quiz'||m==='cards')?'narrow':'';const tabs=$('tabs');
+D=d;if(stDeck!==d){stDeck=d;sortStart();startQuiz(d.items,'All');startCards('all');gameReset()}show(m)}
+function show(m){if(m!=='game')gamePause();view=m;['hub','sort','quiz','cards','game','progress'].forEach(v=>$('v-'+v).hidden=v!==m);
+$('main').className=(m==='quiz'||m==='cards'||m==='game')?'narrow':'';const tabs=$('tabs');
 if(m==='hub'){tabs.hidden=true;$('crumb').textContent='';renderHub();document.title='STAMPS Study Hub'}
 else{tabs.hidden=false;$('crumb').textContent='/ '+D.title;document.title=D.title+' · Study Hub';
 document.documentElement.style.setProperty('--grad',D.grad);
 tabs.innerHTML=MODES.map(([k,l])=>`<a role="tab" href="#${D.id}-${k}" aria-selected="${k===m}">${l}</a>`).join('');
-if(m==='progress')renderProg();if(m==='quiz')renderQSet();if(m==='sort')renderPool()}scrollTo(0,0)}
+if(m==='progress')renderProg();if(m==='quiz')renderQSet();if(m==='sort')renderPool();if(m==='game'&&gm.st==='idle')gameIntro()}scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* ===== Hub ===== */
-function renderHub(){$('v-hub').innerHTML=`<div class="hero"><h1>Know every benefit cold.</h1><p>Sort each benefit into its pillar, quiz yourself, then drill the ones you miss with flashcards. <span class="where"></span></p></div>
+function renderHub(){$('v-hub').innerHTML=`<div class="hero"><h1>Know every benefit cold.</h1><p>Sort each benefit into its pillar, quiz yourself, drill the ones you miss with flashcards, then race the clock in Stamp It. <span class="where"></span></p></div>
 <div class="decks">${DECKS.map(d=>{const p=prog(d.id),m=mastered(d).length,last=p.q[p.q.length-1];return `<div class="card deck"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>
 <div class="spectrum">${d.cats.map(c=>`<span style="--c:${c.c}" title="${esc(c.n)}">${esc(c.l)}</span>`).join('')}</div>
-<div class="kv"><div><b>${m} / ${d.items.length}</b>mastered</div><div><b>${last?Math.round(last.sc/last.n*100)+'%':'—'}</b>last quiz</div><div><b>${weak(d).length}</b>need work</div></div>
+<div class="kv"><div><b>${m} / ${d.items.length}</b>mastered</div><div><b>${last?Math.round(last.sc/last.n*100)+'%':'—'}</b>last quiz</div><div><b>${weak(d).length}</b>need work</div><div><b>${p.hi?p.hi.toLocaleString():'—'}</b>game high score</div></div>
 <div class="pg" style="--c:var(--ok);margin:0 0 16px;height:6px"><i style="width:${m/d.items.length*100}%"></i></div>
-<div class="btns"><a class="btn" href="#${d.id}-sort">Drag &amp; Drop</a><a class="btn ghost" href="#${d.id}-quiz">Quiz</a><a class="btn ghost" href="#${d.id}-cards">Flashcards</a><a class="btn ghost" href="#${d.id}-progress">Progress</a></div></div>`}).join('')}
-<div class="card add">More decks are on the way. Each new topic gets its own card here with the same four study modes.</div></div>`;setWhere()}
+<div class="btns"><a class="btn" href="#${d.id}-sort">Drag &amp; Drop</a><a class="btn ghost" href="#${d.id}-quiz">Quiz</a><a class="btn ghost" href="#${d.id}-cards">Flashcards</a><a class="btn ghost" href="#${d.id}-game">Game</a><a class="btn ghost" href="#${d.id}-progress">Progress</a></div></div>`}).join('')}
+<div class="card add">More decks are on the way. Each new topic gets its own card here with the same study modes and game.</div></div>`;setWhere()}
 
 /* ===== Sort ===== */
 const S=$('v-sort');let pool=[],placed={},wrong=0,sel=null,lastT=null,firstTry=new Set();
@@ -313,13 +333,68 @@ const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};on('cflip',flip);on('cyes',(
 function flip(){if(!cs.queue.length||cs.shown)return;cs.shown=true;renderCards();const b=$('cyes');b&&b.focus()}
 function grade(ok){if(!cs.shown)return;const it=cs.queue.shift();rec(D,it.t,ok);buzz(ok?15:30);if(ok)cs.known++;else cs.queue.splice(Math.min(3,cs.queue.length),0,it);cs.shown=false;renderCards();const b=$('cflip');b&&b.focus()}
 
+/* ===== Game: Stamp It. One benefit falls at a time; postmark it with its pillar before it lands ===== */
+const G=$('v-game'),LIVES=3,still=matchMedia('(prefers-reduced-motion:reduce)');
+let gm={st:'idle'},gRaf=0,snd=false,ac=null;/* st: idle | play | pause | over */
+const gMult=()=>Math.min(5,1+Math.floor(gm.streak/5));
+const gLevel=()=>1+Math.floor(gm.right/6);
+function tone(fs){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)})}catch(e){}}
+function gameReset(){cancelAnimationFrame(gRaf);gm={st:'idle'}}
+function gameFrame(over){const d=D;G.innerHTML=`<div class="ghud"><span>Score<b id="gs">0</b></span><span>Streak<b id="gk">0</b></span><span>Level<b id="gl">1</b></span><span class="lives" id="gv" role="img"></span><span class="gb"><button class="btn ghost" id="gsnd" aria-pressed="${snd}">Sound ${snd?'on':'off'}</button><button class="btn ghost" id="gp">Pause</button></span></div>
+<div class="field" id="gf"><div class="gbar" id="gbar"></div><div id="gc"></div><div class="gover" id="go"${over?'':' hidden style="display:none"'}>${over||''}</div></div>
+<div class="gmsg" id="gm" aria-live="polite"></div>
+<div class="gkeys">${d.cats.map((c,i)=>`<button class="gkey" data-k="${c.k}" style="--c:${c.c}" aria-label="${i+1}: ${esc(c.l)}, ${esc(c.n)}"><b>${esc(c.l)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>
+<p class="hint mouse" style="margin:12px 0 0">Keys 1–${d.cats.length} match the pillars in order. P pauses.</p>`;
+G.querySelectorAll('.gkey').forEach(b=>b.onclick=()=>gameHit(b.dataset.k));
+$('gsnd').onclick=()=>{snd=!snd;$('gsnd').textContent='Sound '+(snd?'on':'off');$('gsnd').setAttribute('aria-pressed',snd);tone([660])};
+$('gp').onclick=()=>gm.st==='pause'?gameResume():gamePause();gameHud()}
+function gameHud(){const on=gm.st==='play'||gm.st==='pause',l=on?gm.lives:LIVES;$('gs').textContent=(gm.score||0).toLocaleString();$('gk').textContent=on?gm.streak+(gMult()>1?` ×${gMult()}`:''):0;$('gl').textContent=on?gLevel():1;
+$('gv').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<l?'':'off'}"></i>`).join('');$('gv').setAttribute('aria-label',`${l} of ${LIVES} lives left`);$('gp').style.visibility=on?'':'hidden';$('gp').textContent=gm.st==='pause'?'Resume':'Pause'}
+function gOverlay(h){const o=$('go');o.innerHTML=h||'';o.hidden=!h;o.style.display=h?'':'none'}
+function gameIntro(){const hi=prog(D.id).hi;gameFrame(`<h2>Stamp It</h2><p>Benefits fall one at a time. Hit the right pillar before each one lands. Three misses and you’re out.</p><p>Five in a row raises your multiplier. Ten in a row wins back a life.</p>${hi?`<p>High score: <b style="color:var(--text)">${hi.toLocaleString()}</b></p>`:''}<button class="btn" id="gstart">Start game</button>`);$('gstart').onclick=gameStart}
+function gameStart(){cancelAnimationFrame(gRaf);gm={st:'play',score:0,streak:0,top:0,right:0,lives:LIVES,q:[],cur:null,p:0,hold:0,missed:[]};gameFrame('');gameNext();gameRun()}
+function gameRun(){let last=performance.now();cancelAnimationFrame(gRaf);const f=now=>{if(gm.st!=='play')return;const dt=Math.min(100,Math.max(0,now-last));last=now;gameTick(dt);if(gm.st==='play')gRaf=requestAnimationFrame(f)};gRaf=requestAnimationFrame(f)}
+function gameNext(){if(!gm.q.length){gm.q=shuf(D.items.slice());if(gm.cur&&gm.q[0].t===gm.cur.t)gm.q.push(gm.q.shift())}
+const it=gm.cur=gm.q.shift();gm.p=0;gm.hold=0;
+/* Longer names get more reading time; every level falls faster */
+gm.dur=Math.max(2200,(6500+it.t.length*40)*Math.pow(.88,gLevel()-1));
+$('gc').innerHTML=`<div class="pstamp" id="gcard"><div class="t">${esc(it.t)}</div><div class="mk" id="gmk"></div></div>`;
+gm.drop=Math.max(0,$('gf').clientHeight-$('gcard').offsetHeight-10);gamePos()}
+function gamePos(){const c=$('gcard');if(c)c.style.transform=`translateY(${still.matches?gm.drop/2:gm.p*gm.drop}px)`;$('gbar').style.transform=`scaleX(${1-gm.p})`}
+function gameTick(dt){if(gm.hold>0){gm.hold-=dt;if(gm.hold<=0){if(gm.lives<=0)gameOver();else gameNext()}return}
+gm.p=Math.min(1,gm.p+dt/gm.dur);gamePos();if(gm.p>=1)gameMiss(null)}
+function gameMark(c,bad){$('gmk').innerHTML=`<span style="--c:${c.c}">${esc(c.l)} · ${esc(c.n)}</span>`;if(bad)$('gcard').classList.add('no')}
+function gameSay(t,c){const m=$('gm');m.textContent=t;m.className='gmsg '+c}
+function gameHit(k){if(gm.st!=='play'||gm.hold>0)return;const it=gm.cur;if(k!==it.k){gameMiss(k);return}
+const lv=gLevel();gm.right++;gm.streak++;gm.top=Math.max(gm.top,gm.streak);const pts=(100+Math.round((1-gm.p)*10)*10)*gMult();gm.score+=pts;rec(D,it.t,true);
+let m=`+${pts}`;if(gm.streak%10===0&&gm.lives<LIVES){gm.lives++;m+=' · Life won back'}if(gLevel()>lv)m+=` · Level ${gLevel()}, faster now`;
+gameMark(D.byK[it.k]);gameSay(m,'ok');buzz(15);tone(gLevel()>lv?[523,659,784]:[620]);gm.hold=420;gameHud()}
+function gameMiss(k){const it=gm.cur,c=D.byK[it.k];gm.lives--;gm.streak=0;gm.missed.push({it,you:k});rec(D,it.t,false);
+/* A missed benefit comes back a few cards later */
+gm.q.splice(Math.min(5,gm.q.length),0,it);
+gameMark(c,true);gameSay(`${k?`Not ${D.byK[k].n}.`:'Too slow.'} It’s ${c.l} · ${c.n}.`,'bad');buzz([40,60,40]);tone([220,165]);gm.hold=2000;gameHud()}
+function gamePause(){if(gm.st!=='play')return;gm.st='pause';cancelAnimationFrame(gRaf);gOverlay(`<h2>Paused</h2><button class="btn" id="gres">Resume</button>`);$('gres').onclick=gameResume;gameHud()}
+function gameResume(){if(gm.st!=='pause')return;gm.st='play';gOverlay('');gameHud();gameRun()}
+function gameOver(){gm.st='over';const d=D,p=prog(d.id),old=p.hi||0,isHi=gm.score>old;if(isHi){p.hi=gm.score;save(d.id)}
+const seen=new Map();gm.missed.forEach(m=>seen.set(m.it.t,m));
+G.innerHTML=`<div class="card"><div class="qn">Game over</div><div class="big">${gm.score.toLocaleString()}</div><p class="hint" style="font-size:16px;margin:0">${isHi?(old?`New high score. You beat ${old.toLocaleString()}.`:'Your first high score.'):`High score: ${old.toLocaleString()}`}</p>
+<div class="kv" style="margin:18px 0 0"><div><b>${gm.right}</b>stamped right</div><div><b>${gm.top}</b>longest streak</div><div><b>${gLevel()}</b>level reached</div></div>
+<div class="row" style="justify-content:flex-start"><button class="btn" id="gagain">Play again</button><button class="btn ghost" id="gdrill">Drill misses as flashcards</button></div>
+<ul class="miss">${[...seen.values()].map(({it,you})=>`<li>${esc(it.t)}<small>Answer: ${esc(d.byK[it.k].l)} · ${esc(d.byK[it.k].n)}${you?`, you chose ${esc(d.byK[you].n)}`:', it landed first'}. ${esc(it.d)}</small></li>`).join('')}</ul></div>`;
+$('gagain').onclick=gameStart;$('gdrill').onclick=()=>{startCards('weak');location.hash=d.id+'-cards'}}
+function gameKey(e,num,onCtl){if(e.repeat)return;if(num>=1&&num<=D.cats.length)gameHit(D.cats[num-1].k);
+else if(e.key==='p'||e.key==='P'){if(gm.st==='pause')gameResume();else gamePause()}
+else if(e.key==='Enter'&&!onCtl){if(gm.st==='idle'||gm.st==='over')gameStart();else if(gm.st==='pause')gameResume()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)gamePause()});
+addEventListener('resize',()=>{if((gm.st==='play'||gm.st==='pause')&&$('gcard')&&view==='game'){gm.drop=Math.max(0,$('gf').clientHeight-$('gcard').offsetHeight-10);gamePos()}});
+
 /* ===== Progress ===== */
 function renderProg(){const d=D,p=prog(d.id),m=mastered(d).length,seen=d.items.filter(x=>status(stat(d,x.t))!=='u').length;
 const ord={w:0,l:1,u:2,m:3};const rows=d.items.slice().sort((a,b)=>{const sa=stat(d,a.t),sb=stat(d,b.t);return ord[status(sa)]-ord[status(sb)]||sb.w-sa.w});
 $('v-progress').innerHTML=`<div class="grid2"><div class="card"><div class="qn">Mastery</div><div class="big">${m} / ${d.items.length}</div><p class="hint" style="margin:0 0 14px">Mastered means answered right twice in a row. ${seen} of ${d.items.length} seen so far. <span class="where"></span></p>
 ${d.cats.map(c=>{const n=c.items.length,h=c.items.filter(([t])=>status(stat(d,t))==='m').length;return `<div class="mrow" style="--c:${c.c}"><span><b style="color:${c.c}">${esc(c.l)}</b> ${esc(c.n)}</span><div class="pg"><i style="width:${h/n*100}%"></i></div><span>${h} / ${n}</span></div>`}).join('')}</div>
 <div class="card"><div class="qn">Recent quizzes</div>${p.q.length?`<table><tbody>${p.q.slice(-8).reverse().map(r=>`<tr><td>${esc(fmtDay(r.at))}</td><td>${esc(r.set||'All')}</td><td class="n">${r.sc} / ${r.n}</td><td class="n">${Math.round(r.sc/r.n*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No quizzes finished yet.</p>'}
-<p class="hint" style="margin-top:14px">Best drag &amp; drop run: <b style="color:var(--text)">${p.best===null?'not finished yet':p.best+' wrong drops'}</b></p>
+<p class="hint" style="margin-top:14px">Best drag &amp; drop run: <b style="color:var(--text)">${p.best===null?'not finished yet':p.best+' wrong drops'}</b><br>Stamp It high score: <b style="color:var(--text)">${p.hi?p.hi.toLocaleString():'not played yet'}</b></p>
 <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="preset">Reset progress</button></div>
 <div class="confirm" id="pconf"><span class="hint">Clear all progress for this deck?</span><button class="btn warn" id="pyes">Clear it</button><button class="btn ghost" id="pno">Keep it</button></div></div></div>
 <h2>Every item</h2><div class="card" style="padding:8px 16px"><table><thead><tr><th>Item</th><th class="hide-s">Pillar</th><th class="n">Right</th><th class="n">Wrong</th><th>Status</th></tr></thead><tbody>
@@ -330,6 +405,7 @@ $('pyes').onclick=()=>{PR[d.id]=clean();save(d.id);renderProg()};setWhere()}
 /* ===== Keyboard ===== */
 document.addEventListener('keydown',e=>{if(view==='hub'||e.metaKey||e.ctrlKey||e.altKey)return;const n=D.cats.length,num=+e.key,isNum=num>=1&&num<=9;
 const onCtl=e.target.closest&&e.target.closest('button,a');
+if(view==='game'){gameKey(e,num,onCtl);return}
 if(view==='sort'&&sel&&isNum&&num<=n)drop(sel,D.cats[num-1].k);
 else if(view==='quiz'&&qz.i<qz.deck.length){if(!qz.answered&&isNum&&num<=n)pick(D.cats[num-1].k);else if(qz.answered&&e.key==='Enter'&&!onCtl)nextQ()}
 else if(view==='cards'&&cs.queue.length){if((e.key===' '||e.key==='Enter')&&!onCtl){e.preventDefault();flip()}else if(cs.shown&&num===1)grade(false);else if(cs.shown&&num===2)grade(true)}});
